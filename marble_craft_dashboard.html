@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marble Craft Enterprise — Financial Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0F1117;
+    --bg2:       #161B26;
+    --bg3:       #1E2535;
+    --border:    #2A3347;
+    --gold:      #C9A84C;
+    --gold-lt:   #E8C97A;
+    --gold-dk:   #8C6E2F;
+    --teal:      #2DD4BF;
+    --rose:      #FB7185;
+    --sky:       #38BDF8;
+    --lime:      #A3E635;
+    --text:      #F0F4FF;
+    --text-dim:  #8896B3;
+    --text-faint:#4A5568;
+    --card-sh:   0 4px 24px rgba(0,0,0,0.4);
+    --radius:    12px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ─────────────────────────────────────────────────────────── */
+  .header {
+    background: linear-gradient(135deg, #0A0D14 0%, #161B26 60%, #1a1500 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .header-icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dk));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .header-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .header-sub { font-size: 11px; color: var(--text-dim); letter-spacing: 1.5px; text-transform: uppercase; }
+  .header-badge {
+    background: linear-gradient(135deg, var(--gold-dk), var(--gold));
+    color: #000;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── LAYOUT ──────────────────────────────────────────────────────────── */
+  .layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 85px);
+  }
+
+  /* ── SIDEBAR ─────────────────────────────────────────────────────────── */
+  .sidebar {
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    padding: 24px 20px;
+    overflow-y: auto;
+    position: sticky;
+    top: 85px;
+    height: calc(100vh - 85px);
+  }
+  .sidebar-section { margin-bottom: 28px; }
+  .sidebar-heading {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Slider row */
+  .ctrl { margin-bottom: 16px; }
+  .ctrl-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .ctrl-label { font-size: 12px; color: var(--text-dim); font-weight: 400; }
+  .ctrl-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold-lt);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 8px;
+    min-width: 72px;
+    text-align: right;
+    cursor: text;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .ctrl-value:focus { border-color: var(--gold); }
+
+  input[type=range] {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--bg3);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--bg2);
+    box-shadow: 0 0 0 2px rgba(201,168,76,0.3);
+    transition: transform .15s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+  input[type=range]::-moz-range-thumb {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--bg2);
+    cursor: pointer;
+  }
+
+  .reset-btn {
+    width: 100%;
+    padding: 10px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-dim);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all .2s;
+    margin-top: 4px;
+  }
+  .reset-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ── MAIN CONTENT ────────────────────────────────────────────────────── */
+  .main { padding: 24px 28px; overflow-y: auto; }
+
+  /* KPI Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform .2s, border-color .2s;
+  }
+  .kpi-card:hover { transform: translateY(-2px); border-color: var(--gold-dk); }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .kpi-card.gold::before  { background: linear-gradient(90deg, var(--gold), var(--gold-lt)); }
+  .kpi-card.teal::before  { background: linear-gradient(90deg, var(--teal), #67E8F9); }
+  .kpi-card.rose::before  { background: linear-gradient(90deg, var(--rose), #FDA4AF); }
+  .kpi-card.lime::before  { background: linear-gradient(90deg, var(--lime), #BEF264); }
+  .kpi-card.sky::before   { background: linear-gradient(90deg, var(--sky), #7DD3FC); }
+
+  .kpi-icon { font-size: 22px; margin-bottom: 10px; }
+  .kpi-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 6px; }
+  .kpi-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .kpi-sub { font-size: 11px; color: var(--text-dim); }
+  .kpi-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+  .pill-green { background: rgba(163,230,53,0.15); color: var(--lime); }
+  .pill-red   { background: rgba(251,113,133,0.15); color: var(--rose); }
+  .pill-gold  { background: rgba(201,168,76,0.15);  color: var(--gold-lt); }
+
+  /* Row of two panels */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+  /* Panel card */
+  .panel {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .panel-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Cost breakdown table */
+  .cost-table { width: 100%; border-collapse: collapse; }
+  .cost-table tr { border-bottom: 1px solid var(--border); }
+  .cost-table tr:last-child { border-bottom: none; }
+  .cost-table td { padding: 8px 4px; font-size: 12.5px; }
+  .cost-table td:last-child { text-align: right; font-weight: 600; }
+  .cost-table .total-row td { color: var(--gold-lt); font-weight: 700; font-size: 13px; padding-top: 12px; }
+  .cost-bar-wrap { height: 4px; background: var(--bg3); border-radius: 2px; margin-top: 4px; }
+  .cost-bar { height: 4px; border-radius: 2px; transition: width .4s ease; }
+
+  /* Break-even & metrics */
+  .metric-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .metric-row:last-child { border-bottom: none; }
+  .metric-label { font-size: 12px; color: var(--text-dim); }
+  .metric-value { font-size: 13px; font-weight: 600; color: var(--text); }
+  .metric-value.green { color: var(--lime); }
+  .metric-value.gold  { color: var(--gold-lt); }
+  .metric-value.rose  { color: var(--rose); }
+
+  /* Chart containers */
+  .chart-wrap { position: relative; height: 220px; }
+  .chart-wrap-tall { position: relative; height: 260px; }
+
+  /* P&L waterfall */
+  .pl-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+  }
+  .pl-row:last-child { border-bottom: none; }
+  .pl-label { flex: 1; font-size: 12px; color: var(--text-dim); }
+  .pl-bar-track { flex: 2; height: 8px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
+  .pl-bar { height: 8px; border-radius: 4px; transition: width .4s ease; }
+  .pl-amount { width: 90px; text-align: right; font-size: 12.5px; font-weight: 600; }
+
+  /* Scenario table */
+  .scen-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .scen-table th {
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+  }
+  .scen-table th:first-child { text-align: left; }
+  .scen-table td { padding: 9px 12px; border-bottom: 1px solid rgba(42,51,71,0.5); }
+  .scen-table td:not(:first-child) { text-align: center; font-weight: 500; }
+  .scen-table tr:last-child td { border-bottom: none; }
+  .scen-table .highlight-worst { color: var(--rose); }
+  .scen-table .highlight-base  { color: var(--gold-lt); }
+  .scen-table .highlight-best  { color: var(--lime); }
+  .scen-table .row-label { color: var(--text-dim); font-size: 12px; }
+  .scen-table .section-hdr td {
+    background: var(--bg3);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    padding: 5px 12px;
+    font-weight: 600;
+  }
+
+  /* Payback gauge */
+  .payback-display {
+    text-align: center;
+    padding: 16px 0 8px;
+  }
+  .payback-months {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--teal);
+    line-height: 1;
+  }
+  .payback-label { font-size: 11px; color: var(--text-dim); margin-top: 4px; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* Progress bar for payback */
+  .progress-track {
+    height: 8px;
+    background: var(--bg3);
+    border-radius: 4px;
+    margin: 16px 0 8px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--teal), #67E8F9);
+    transition: width .5s ease;
+  }
+
+  /* Donut legend */
+  .donut-legend { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 11.5px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  .legend-pct { margin-left: auto; font-weight: 600; color: var(--text-dim); }
+
+  /* Input editable scenario */
+  .scen-input {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    text-align: center;
+    width: 80px;
+    outline: none;
+    border-bottom: 1px dashed var(--border);
+    transition: border-color .2s;
+  }
+  .scen-input:focus { border-bottom-color: var(--gold); }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .kpi-card  { animation: fadeUp .4s ease both; }
+  .kpi-card:nth-child(1) { animation-delay: .05s; }
+  .kpi-card:nth-child(2) { animation-delay: .1s;  }
+  .kpi-card:nth-child(3) { animation-delay: .15s; }
+  .kpi-card:nth-child(4) { animation-delay: .2s;  }
+
+  /* Responsive */
+  @media (max-width: 1100px) {
+    .layout { grid-template-columns: 280px 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2,1fr); }
+  }
+  @media (max-width: 800px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; }
+    .kpi-grid, .two-col, .three-col { grid-template-columns: 1fr; }
+  }
+
+  .full-row { margin-bottom: 24px; }
+  .divider { height: 1px; background: var(--border); margin: 4px 0 16px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="header-icon">🪨</div>
+    <div>
+      <div class="header-title">Marble Craft Enterprise</div>
+      <div class="header-sub">Interactive Financial Dashboard — Rajasthan</div>
+    </div>
+  </div>
+  <div class="header-badge">Live Model</div>
+</div>
+
+<div class="layout">
+
+  <!-- ── SIDEBAR: INPUT CONTROLS ── -->
+  <aside class="sidebar">
+
+    <div class="sidebar-section">
+      <div class="sidebar-heading">Labour</div>
+
+      <div class="ctrl">
+        <div class="ctrl-header">
+          <span class="ctrl-label">Number of Artisans</span>
+          <input class="ctrl-value" id="v_artisans" type="number" value="4" min="1" max="20">
+        </div>
+        <input type="range" id="s_artisans" min="1" max="20" value="4" step="1">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-header">
+          <span class="ctrl-label">Artisan Daily Wage (₹)</span>
+          <input class="ctrl-value" id="v_artisan_wage" type="number" value="800" min="200" max="3000">
+        </div>
+        <input type="range" id="s_artisan_wage" min="200" max="3000" value="800" step="50">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-header">
+          <span class="ctrl-label">Helper Workers</span>
+          <input class="ctrl-value" id="v_helpers" type="number" value="1" min="0" max="10">
+        </div>
+        <input type="range" id="s_helpers" min="0" max="10" value="1" step="1">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-header">
+          <span class="ctrl-label">Helper Daily Wage (₹)</span>
+          <input class="ctrl-value" id="v_helper_wage" type="number" value="300" min="100" max="1000">
+        </div>
+        <input type="range" id="s_helper_wage" min="100" max="1000" value="300" step="50">
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-heading">Production</div>
+
+      <div class="ctrl">
+        <div class="ctrl-header">
+          <span class="ctrl-label">Working Days / Month</span>
+          <input class="ctrl-value" id="v_work_days" type="number" value="26" min="10" max="31">
+        </div>
+        <input type="range" id="s_work_days" min="10" max="31" value="26" step="1">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-header">
+          <span class="ctrl-label">Days per Product (avg)</span>
+          <input class="ctrl-value" id="v_days_per_unit" type="number" value="2.5" min="0.5" max="10" step="0.5">
+        </div>
+        <input type="range" id="s_days_per_unit" min="0.5" max="10" value="2.5" step="0.5">
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-heading">Costs</div>
+
+      <div class="ctrl">
+        <div class="ctrl-header">
+          <span class="ctrl-label">Raw Material + Transport/unit (₹)</span>
+          <input class="ctrl-value" id="v_raw_mat" type="number" value="17" min="0" max="500">
+        </div>
+        <input type="range" id="s_raw_mat" min="0" max="500" value="17" step="1">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-header">
+          <span class="ctrl-label">Packaging / unit (₹)</span>
+          <input class="ctrl-value" id="v_packaging" type="number" value="20" min="0" max="500">
+        </div>
+        <input type="range" id="s_packaging" min="0" max="500" value="20" step="5">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-header">
+          <span class="ctrl-label">Grinder Blade / unit (₹)</span>
+          <input class="ctrl-value" id="v_blade" type="number" value="60" min="0" max="500">
+        </div>
+        <input type="range" id="s_blade" min="0" max="500" value="60" step="5">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-header">
+          <span class="ctrl-label">Workshop Rent / month (₹)</span>
+          <input class="ctrl-value" id="v_rent" type="number" value="10000" min="0" max="100000">
+        </div>
+        <input type="range" id="s_rent" min="0" max="100000" value="10000" step="500">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-header">
+          <span class="ctrl-label">Electricity / month (₹)</span>
+          <input class="ctrl-value" id="v_electricity" type="number" value="5000" min="0" max="50000">
+        </div>
+        <input type="range" id="s_electricity" min="0" max="50000" value="5000" step="500">
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-heading">Revenue</div>
+
+      <div class="ctrl">
+        <div class="ctrl-header">
+          <span class="ctrl-label">Selling Price / unit (₹)</span>
+          <input class="ctrl-value" id="v_sell_price" type="number" value="5000" min="500" max="50000">
+        </div>
+        <input type="range" id="s_sell_price" min="500" max="50000" value="5000" step="100">
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-heading">Startup Capital</div>
+
+      <div class="ctrl">
+        <div class="ctrl-header">
+          <span class="ctrl-label">Total Equipment (₹)</span>
+          <input class="ctrl-value" id="v_equipment" type="number" value="15400" min="0" max="200000">
+        </div>
+        <input type="range" id="s_equipment" min="0" max="200000" value="15400" step="1000">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-header">
+          <span class="ctrl-label">Other Startup Costs (₹)</span>
+          <input class="ctrl-value" id="v_other_startup" type="number" value="184000" min="0" max="1000000">
+        </div>
+        <input type="range" id="s_other_startup" min="0" max="1000000" value="184000" step="5000">
+      </div>
+    </div>
+
+    <button class="reset-btn" onclick="resetAll()">↺ Reset to Default Values</button>
+
+  </aside>
+
+  <!-- ── MAIN DASHBOARD ── -->
+  <main class="main">
+
+    <!-- KPI Row -->
+    <div class="kpi-grid">
+      <div class="kpi-card gold">
+        <div class="kpi-icon">🏭</div>
+        <div class="kpi-label">Monthly Production</div>
+        <div class="kpi-value" id="kpi_capacity">—</div>
+        <div class="kpi-sub">units / month</div>
+        <div class="kpi-pill pill-gold" id="kpi_capacity_sub">—</div>
+      </div>
+      <div class="kpi-card teal">
+        <div class="kpi-icon">💰</div>
+        <div class="kpi-label">Monthly Revenue</div>
+        <div class="kpi-value" id="kpi_revenue">—</div>
+        <div class="kpi-sub">at current selling price</div>
+        <div class="kpi-pill pill-gold" id="kpi_rev_pu">—</div>
+      </div>
+      <div class="kpi-card rose">
+        <div class="kpi-icon">📊</div>
+        <div class="kpi-label">Operating Profit</div>
+        <div class="kpi-value" id="kpi_profit">—</div>
+        <div class="kpi-sub">before tax</div>
+        <div class="kpi-pill" id="kpi_margin_pill">—</div>
+      </div>
+      <div class="kpi-card lime">
+        <div class="kpi-icon">⚖️</div>
+        <div class="kpi-label">Break-Even</div>
+        <div class="kpi-value" id="kpi_breakeven">—</div>
+        <div class="kpi-sub">units needed/month</div>
+        <div class="kpi-pill pill-gold" id="kpi_be_sub">—</div>
+      </div>
+    </div>
+
+    <!-- Row 2: P&L bars + Cost breakdown -->
+    <div class="two-col">
+
+      <!-- P&L Waterfall -->
+      <div class="panel">
+        <div class="panel-title">Monthly P&L Breakdown</div>
+        <div id="pl_rows"></div>
+        <div class="divider"></div>
+        <div class="chart-wrap">
+          <canvas id="plChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Cost per Unit breakdown -->
+      <div class="panel">
+        <div class="panel-title">Cost per Unit — Breakdown</div>
+        <table class="cost-table" id="cost_table"></table>
+        <div class="divider"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;">
+          <div style="height:160px;position:relative;"><canvas id="donutChart"></canvas></div>
+          <div class="donut-legend" id="donut_legend"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Row 3: Break-Even, Payback, Key Metrics -->
+    <div class="three-col">
+
+      <!-- Break-Even Analysis -->
+      <div class="panel">
+        <div class="panel-title">Break-Even Analysis</div>
+        <div id="be_metrics"></div>
+      </div>
+
+      <!-- Payback Period -->
+      <div class="panel">
+        <div class="panel-title">Startup & Payback</div>
+        <div class="payback-display">
+          <div class="payback-months" id="payback_months">—</div>
+          <div class="payback-label">Months to Recover Investment</div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="payback_bar" style="width:0%"></div>
+        </div>
+        <div id="payback_metrics"></div>
+      </div>
+
+      <!-- Unit Economics -->
+      <div class="panel">
+        <div class="panel-title">Unit Economics</div>
+        <div id="unit_metrics"></div>
+      </div>
+
+    </div>
+
+    <!-- Row 4: Revenue vs Cost chart -->
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-title">Revenue vs Costs vs Profit</div>
+        <div class="chart-wrap-tall"><canvas id="barChart"></canvas></div>
+      </div>
+
+      <!-- Scenario Analysis -->
+      <div class="panel">
+        <div class="panel-title">Scenario Analysis</div>
+        <table class="scen-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th style="color:var(--rose)">Worst</th>
+              <th style="color:var(--gold-lt)">Base</th>
+              <th style="color:var(--lime)">Best</th>
+            </tr>
+          </thead>
+          <tbody id="scen_body"></tbody>
+        </table>
+        <div style="margin-top:14px;font-size:10px;color:var(--text-faint);line-height:1.6;">
+          Base case reflects live inputs from left panel. Worst = −30% price, +20% costs. Best = +30% price, −15% costs.
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── DEFAULTS ────────────────────────────────────────────────────────────────
+const DEFAULTS = {
+  artisans: 4, artisan_wage: 800, helpers: 1, helper_wage: 300,
+  work_days: 26, days_per_unit: 2.5,
+  raw_mat: 17, packaging: 20, blade: 60,
+  rent: 10000, electricity: 5000,
+  sell_price: 5000,
+  equipment: 15400, other_startup: 184000
+};
+
+// ── LINK SLIDERS ↔ NUMBER INPUTS ────────────────────────────────────────────
+const pairs = [
+  ['artisans','artisans'],['artisan_wage','artisan_wage'],
+  ['helpers','helpers'],['helper_wage','helper_wage'],
+  ['work_days','work_days'],['days_per_unit','days_per_unit'],
+  ['raw_mat','raw_mat'],['packaging','packaging'],['blade','blade'],
+  ['rent','rent'],['electricity','electricity'],
+  ['sell_price','sell_price'],
+  ['equipment','equipment'],['other_startup','other_startup'],
+];
+
+pairs.forEach(([key]) => {
+  const slider = document.getElementById('s_'+key);
+  const valBox = document.getElementById('v_'+key);
+  slider.addEventListener('input', () => { valBox.value = slider.value; recalc(); });
+  valBox.addEventListener('input',  () => { slider.value = valBox.value; recalc(); });
+  valBox.addEventListener('change', () => { slider.value = valBox.value; recalc(); });
+});
+
+function getVal(key) { return parseFloat(document.getElementById('v_'+key).value) || 0; }
+
+function resetAll() {
+  Object.entries(DEFAULTS).forEach(([key, val]) => {
+    const s = document.getElementById('s_'+key);
+    const v = document.getElementById('v_'+key);
+    if (s) s.value = val;
+    if (v) v.value = val;
+  });
+  recalc();
+}
+
+// ── FORMAT HELPERS ───────────────────────────────────────────────────────────
+function fmtINR(n, decimals=0) {
+  if (isNaN(n)) return '—';
+  return '₹' + Math.abs(n).toLocaleString('en-IN', {minimumFractionDigits: decimals, maximumFractionDigits: decimals});
+}
+function fmtPCT(n) { return isNaN(n) ? '—' : (n*100).toFixed(1)+'%'; }
+function fmtNum(n, d=1) { return isNaN(n) ? '—' : n.toFixed(d); }
+
+// ── CHART INSTANCES ──────────────────────────────────────────────────────────
+let plChartInst, donutChartInst, barChartInst;
+
+const CHART_COLORS = {
+  artisan:   '#C9A84C',
+  helper:    '#2DD4BF',
+  raw:       '#38BDF8',
+  packaging: '#A3E635',
+  blade:     '#FB7185',
+  electricity:'#E879F9',
+  rent:      '#F97316',
+};
+
+// ── MAIN RECALC ──────────────────────────────────────────────────────────────
+function recalc() {
+  // Inputs
+  const artisans     = getVal('artisans');
+  const artisan_wage = getVal('artisan_wage');
+  const helpers      = getVal('helpers');
+  const helper_wage  = getVal('helper_wage');
+  const work_days    = getVal('work_days');
+  const days_per_unit= getVal('days_per_unit');
+  const raw_mat      = getVal('raw_mat');
+  const packaging    = getVal('packaging');
+  const blade        = getVal('blade');
+  const rent         = getVal('rent');
+  const electricity  = getVal('electricity');
+  const sell_price   = getVal('sell_price');
+  const equipment    = getVal('equipment');
+  const other_startup= getVal('other_startup');
+
+  // Production
+  const units_per_artisan = work_days / days_per_unit;
+  const capacity = Math.ceil(artisans * units_per_artisan);
+
+  // Variable cost per unit
+  const artisan_cpu   = artisan_wage * days_per_unit;
+  const helper_cpu    = (helper_wage * work_days * helpers) / capacity;
+  const raw_cpu       = raw_mat;
+  const pkg_cpu       = packaging;
+  const blade_cpu     = blade;
+  const elec_cpu      = electricity / capacity;
+  const total_vc_pu   = artisan_cpu + helper_cpu + raw_cpu + pkg_cpu + blade_cpu + elec_cpu;
+
+  // Monthly totals
+  const revenue       = capacity * sell_price;
+  const total_vc      = capacity * total_vc_pu;
+  const total_fc      = rent;          // electricity now in variable
+  const total_cost    = total_vc + total_fc;
+  const profit        = revenue - total_cost;
+  const margin        = revenue > 0 ? profit / revenue : 0;
+
+  // Break-even
+  const contribution  = sell_price - total_vc_pu;
+  const pv_ratio      = sell_price > 0 ? contribution / sell_price : 0;
+  const be_units      = contribution > 0 ? Math.ceil(total_fc / contribution) : Infinity;
+  const be_revenue    = pv_ratio > 0    ? total_fc / pv_ratio : 0;
+  const safety_units  = capacity - be_units;
+  const safety_pct    = capacity > 0   ? safety_units / capacity : 0;
+
+  // Payback
+  const total_invest  = equipment + other_startup;
+  const payback_months= profit > 0 ? total_invest / profit : Infinity;
+  const payback_years = payback_months / 12;
+
+  // ── KPI CARDS ──────────────────────────────────────────────────────────
+  document.getElementById('kpi_capacity').textContent = capacity;
+  document.getElementById('kpi_capacity_sub').textContent = fmtNum(units_per_artisan,1) + ' units/artisan';
+  document.getElementById('kpi_revenue').textContent = fmtINR(revenue);
+  document.getElementById('kpi_rev_pu').textContent = fmtINR(sell_price) + ' per unit';
+  document.getElementById('kpi_profit').textContent = fmtINR(profit);
+
+  const marginPill = document.getElementById('kpi_margin_pill');
+  marginPill.textContent = fmtPCT(margin) + ' margin';
+  marginPill.className = 'kpi-pill ' + (margin >= 0.3 ? 'pill-green' : margin >= 0.1 ? 'pill-gold' : 'pill-red');
+
+  document.getElementById('kpi_breakeven').textContent = isFinite(be_units) ? be_units : '∞';
+  document.getElementById('kpi_be_sub').textContent = 'safety: ' + (isFinite(safety_units) ? safety_units + ' units' : '—');
+
+  // ── P&L WATERFALL ROWS ─────────────────────────────────────────────────
+  const plItems = [
+    { label: 'Sales Revenue',          val: revenue,   color: '#2DD4BF', pct: 1 },
+    { label: 'Variable Costs',         val: -total_vc, color: '#FB7185', pct: revenue > 0 ? total_vc/revenue : 0 },
+    { label: 'Fixed Costs (Rent)',      val: -total_fc, color: '#F97316', pct: revenue > 0 ? total_fc/revenue : 0 },
+    { label: 'Operating Profit',        val: profit,    color: profit>=0 ? '#A3E635' : '#FB7185', pct: Math.abs(margin) },
+  ];
+  const plHTML = plItems.map(item => `
+    <div class="pl-row">
+      <div class="pl-label">${item.label}</div>
+      <div class="pl-bar-track">
+        <div class="pl-bar" style="width:${Math.min(100,item.pct*100).toFixed(1)}%;background:${item.color}"></div>
+      </div>
+      <div class="pl-amount" style="color:${item.color}">${fmtINR(item.val)}</div>
+    </div>
+  `).join('');
+  document.getElementById('pl_rows').innerHTML = plHTML;
+
+  // Bar chart
+  const barData = {
+    labels: ['Revenue', 'Variable Cost', 'Fixed Cost', 'Profit'],
+    datasets: [{
+      data: [revenue, total_vc, total_fc, Math.max(0,profit)],
+      backgroundColor: ['rgba(45,212,191,0.8)','rgba(251,113,133,0.8)','rgba(249,115,22,0.7)','rgba(163,230,53,0.8)'],
+      borderColor:     ['#2DD4BF','#FB7185','#F97316','#A3E635'],
+      borderWidth: 1, borderRadius: 6,
+    }]
+  };
+  if (barChartInst) {
+    barChartInst.data = barData; barChartInst.update();
+  } else {
+    barChartInst = new Chart(document.getElementById('barChart'), {
+      type: 'bar', data: barData,
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: 'rgba(42,51,71,0.6)' }, ticks: { color: '#8896B3', font:{size:11} } },
+          y: { grid: { color: 'rgba(42,51,71,0.6)' }, ticks: { color: '#8896B3', font:{size:11},
+            callback: v => '₹' + (v/1000).toFixed(0) + 'K' } }
+        }
+      }
+    });
+  }
+
+  // P&L mini pie chart
+  const plPieData = {
+    labels: ['Variable Costs', 'Fixed Costs', 'Profit'],
+    datasets: [{
+      data: [Math.max(0,total_vc), Math.max(0,total_fc), Math.max(0,profit)],
+      backgroundColor: ['rgba(251,113,133,0.85)','rgba(249,115,22,0.85)','rgba(163,230,53,0.85)'],
+      borderColor: ['#FB7185','#F97316','#A3E635'],
+      borderWidth: 1,
+    }]
+  };
+  if (plChartInst) {
+    plChartInst.data = plPieData; plChartInst.update();
+  } else {
+    plChartInst = new Chart(document.getElementById('plChart'), {
+      type: 'doughnut', data: plPieData,
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        cutout: '65%',
+        plugins: {
+          legend: { position:'right', labels:{ color:'#8896B3', font:{size:11}, padding:12, boxWidth:12 } }
+        }
+      }
+    });
+  }
+
+  // ── COST PER UNIT TABLE ────────────────────────────────────────────────
+  const costItems = [
+    { label: 'Artisan Labour',         val: artisan_cpu,  color: CHART_COLORS.artisan },
+    { label: 'Helper & Polishing',     val: helper_cpu,   color: CHART_COLORS.helper },
+    { label: 'Raw Material + Transport', val: raw_cpu,    color: CHART_COLORS.raw },
+    { label: 'Electricity (allocated)', val: elec_cpu,    color: CHART_COLORS.electricity },
+    { label: 'Packaging',              val: pkg_cpu,      color: CHART_COLORS.packaging },
+    { label: 'Grinder Blade',          val: blade_cpu,    color: CHART_COLORS.blade },
+  ];
+  const costHTML = costItems.map(item => {
+    const pct = total_vc_pu > 0 ? (item.val/total_vc_pu*100).toFixed(1) : 0;
+    return `<tr>
+      <td style="color:var(--text-dim)">${item.label}</td>
+      <td>
+        <div>${fmtINR(item.val,2)}</div>
+        <div class="cost-bar-wrap"><div class="cost-bar" style="width:${pct}%;background:${item.color}"></div></div>
+      </td>
+    </tr>`;
+  }).join('') + `<tr class="total-row"><td>Total Variable Cost/Unit</td><td>${fmtINR(total_vc_pu,2)}</td></tr>`;
+  document.getElementById('cost_table').innerHTML = costHTML;
+
+  // Donut chart
+  const donutData = {
+    labels: costItems.map(i=>i.label),
+    datasets: [{
+      data: costItems.map(i=>Math.max(0,i.val)),
+      backgroundColor: costItems.map(i=>i.color+'CC'),
+      borderColor: costItems.map(i=>i.color),
+      borderWidth: 1,
+    }]
+  };
+  if (donutChartInst) {
+    donutChartInst.data = donutData; donutChartInst.update();
+  } else {
+    donutChartInst = new Chart(document.getElementById('donutChart'), {
+      type: 'doughnut', data: donutData,
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        cutout: '60%',
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ₹${ctx.raw.toFixed(2)}` } } }
+      }
+    });
+  }
+  // Donut legend
+  const legendHTML = costItems.map(item => {
+    const pct = total_vc_pu > 0 ? (item.val/total_vc_pu*100).toFixed(1) : 0;
+    return `<div class="legend-item">
+      <div class="legend-dot" style="background:${item.color}"></div>
+      <span style="color:var(--text-dim);font-size:11px">${item.label}</span>
+      <span class="legend-pct">${pct}%</span>
+    </div>`;
+  }).join('');
+  document.getElementById('donut_legend').innerHTML = legendHTML;
+
+  // ── BREAK-EVEN PANEL ──────────────────────────────────────────────────
+  const beMetrics = [
+    { label: 'Selling Price / unit',     val: fmtINR(sell_price),                  cls: '' },
+    { label: 'Variable Cost / unit',     val: fmtINR(total_vc_pu, 2),              cls: '' },
+    { label: 'Contribution / unit',      val: fmtINR(contribution, 2),             cls: contribution>=0?'green':'rose' },
+    { label: 'PV Ratio',                 val: fmtPCT(pv_ratio),                    cls: 'gold' },
+    { label: 'Total Fixed Costs',        val: fmtINR(total_fc),                    cls: '' },
+    { label: 'Break-Even Units',         val: isFinite(be_units)?be_units:'∞',     cls: 'gold' },
+    { label: 'Break-Even Revenue',       val: isFinite(be_revenue)?fmtINR(be_revenue):'∞', cls: '' },
+    { label: 'Safety Margin (units)',    val: isFinite(safety_units)?safety_units:'∞', cls: safety_units>0?'green':'rose' },
+    { label: 'Safety Margin (%)',        val: isFinite(safety_pct)?fmtPCT(safety_pct):'∞', cls: safety_pct>0.3?'green':safety_pct>0?'gold':'rose' },
+  ];
+  document.getElementById('be_metrics').innerHTML = beMetrics.map(m =>
+    `<div class="metric-row"><span class="metric-label">${m.label}</span><span class="metric-value ${m.cls}">${m.val}</span></div>`
+  ).join('');
+
+  // ── PAYBACK PANEL ─────────────────────────────────────────────────────
+  const pbMonths = isFinite(payback_months) ? payback_months.toFixed(1) : '∞';
+  document.getElementById('payback_months').textContent = pbMonths;
+  const maxMonths = 36;
+  const pbPct = isFinite(payback_months) ? Math.min(100, (payback_months/maxMonths)*100) : 100;
+  document.getElementById('payback_bar').style.width = pbPct + '%';
+
+  document.getElementById('payback_metrics').innerHTML = [
+    { label: 'Total Equipment',          val: fmtINR(equipment) },
+    { label: 'Other Startup Costs',      val: fmtINR(other_startup) },
+    { label: 'Total Investment',         val: fmtINR(total_invest), cls: 'gold' },
+    { label: 'Monthly Operating Profit', val: fmtINR(profit), cls: profit>=0?'green':'rose' },
+    { label: 'Payback (months)',         val: isFinite(payback_months)?payback_months.toFixed(1)+'m':'∞', cls:'gold' },
+    { label: 'Payback (years)',          val: isFinite(payback_years)?payback_years.toFixed(2)+'y':'∞' },
+  ].map(m => `<div class="metric-row"><span class="metric-label">${m.label}</span><span class="metric-value ${m.cls||''}">${m.val}</span></div>`).join('');
+
+  // ── UNIT ECONOMICS PANEL ──────────────────────────────────────────────
+  document.getElementById('unit_metrics').innerHTML = [
+    { label: 'Units/Artisan/Month',      val: fmtNum(units_per_artisan,1) },
+    { label: 'Total Monthly Capacity',   val: capacity + ' units', cls:'gold' },
+    { label: 'Total Variable Cost/Unit', val: fmtINR(total_vc_pu,2) },
+    { label: 'Selling Price/Unit',       val: fmtINR(sell_price) },
+    { label: 'Contribution/Unit',        val: fmtINR(contribution,2), cls: contribution>=0?'green':'rose' },
+    { label: 'Gross Margin %',           val: fmtPCT(pv_ratio), cls: pv_ratio>=0.4?'green':pv_ratio>=0.2?'gold':'rose' },
+    { label: 'Monthly Revenue',          val: fmtINR(revenue), cls:'gold' },
+    { label: 'Monthly Total Cost',       val: fmtINR(total_cost) },
+    { label: 'Monthly Net Profit',       val: fmtINR(profit), cls: profit>=0?'green':'rose' },
+    { label: 'Net Profit Margin',        val: fmtPCT(margin), cls: margin>=0.3?'green':margin>=0.1?'gold':'rose' },
+  ].map(m => `<div class="metric-row"><span class="metric-label">${m.label}</span><span class="metric-value ${m.cls||''}">${m.val}</span></div>`).join('');
+
+  // ── SCENARIO TABLE ────────────────────────────────────────────────────
+  function calcScenario(price_mult, cost_mult) {
+    const sp    = sell_price * price_mult;
+    const vc_pu = total_vc_pu * cost_mult;
+    const cap   = capacity;
+    const rev   = cap * sp;
+    const tvc   = cap * vc_pu;
+    const tfc   = total_fc;
+    const prof  = rev - tvc - tfc;
+    const marg  = rev > 0 ? prof/rev : 0;
+    const contrib = sp - vc_pu;
+    const be    = contrib > 0 ? Math.ceil(tfc/contrib) : Infinity;
+    return { rev, prof, marg, be, vc_pu, contrib };
+  }
+  const worst = calcScenario(0.70, 1.20);
+  const base  = calcScenario(1.00, 1.00);
+  const best  = calcScenario(1.30, 0.85);
+
+  const scenRows = [
+    { label: 'Revenue (₹)',             w: fmtINR(worst.rev),   b: fmtINR(base.rev),   g: fmtINR(best.rev) },
+    { label: 'Variable Cost/Unit (₹)',  w: fmtINR(worst.vc_pu,2), b: fmtINR(base.vc_pu,2), g: fmtINR(best.vc_pu,2) },
+    { label: 'Operating Profit (₹)',    w: fmtINR(worst.prof),  b: fmtINR(base.prof),  g: fmtINR(best.prof),  highlight:true },
+    { label: 'Profit Margin (%)',       w: fmtPCT(worst.marg),  b: fmtPCT(base.marg),  g: fmtPCT(best.marg),  highlight:true },
+    { label: 'Contribution/Unit (₹)',   w: fmtINR(worst.contrib,2), b: fmtINR(base.contrib,2), g: fmtINR(best.contrib,2) },
+    { label: 'Break-Even Units',        w: isFinite(worst.be)?worst.be:'∞', b: isFinite(base.be)?base.be:'∞', g: isFinite(best.be)?best.be:'∞' },
+  ];
+  document.getElementById('scen_body').innerHTML = scenRows.map(row => `
+    <tr>
+      <td class="row-label">${row.label}</td>
+      <td class="${row.highlight?'highlight-worst':''}">${row.w}</td>
+      <td class="${row.highlight?'highlight-base':''}">${row.b}</td>
+      <td class="${row.highlight?'highlight-best':''}">${row.g}</td>
+    </tr>
+  `).join('');
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+recalc();
+</script>
+</body>
+</html>
